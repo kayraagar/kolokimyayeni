@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useInView, useMotionValue, animate, AnimatePresence } from "framer-motion";
 import { ArrowRight, Target, Eye, Sparkles, Mail, Phone, MapPin, ArrowDownRight, Menu, X } from "lucide-react";
+import { useLanguage } from "../LanguageContext";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 
 const TEAL = "#0E8C8C";
 const EASE = [0.22, 1, 0.36, 1];
-const LOGO = "/logo.svg"; // public/logo.svg
+const LOGO = "/kolochem-logo.png";
 
 const Section = ({ children, className = "", id }) => (
   <section id={id} className={`max-w-7xl mx-auto px-6 lg:px-10 ${className}`}>{children}</section>
@@ -59,32 +61,38 @@ const CountUp = ({ value }) => {
 };
 
 export default function Hakkimizda() {
+  const { t } = useLanguage();
+  const a = t.about;
+  const nav = t.nav;
+  const footer = t.footer;
+
   const [mobileOpen, setMobileOpen] = useState(false);
-  const stats = [
-    { v: "25+", l: "Yıllık Sektörel Tecrübe" },
-    { v: "100+", l: "Kurumsal Müşteri Sayısı" },
-    { v: "30+", l: "Ürün Çeşidi" },
-    { v: "99%+", l: "Müşteri Memnuniyeti" },
+
+  const statsData = [
+    { v: "25+", l: a.statsLabels[0] },
+    { v: "100+", l: a.statsLabels[1] },
+    { v: "30+", l: a.statsLabels[2] },
+    { v: "99%+", l: a.statsLabels[3] },
   ];
 
-  const cards = [
-    {
-      icon: Target, t: "Misyonumuz",
-      d: "Kolo Kimya olarak, matbaa, ambalaj ve etiket sektörlerine yönelik yenilikçi ve yüksek performanslı kimyasal çözümler sunarak müşterilerimizin üretim süreçlerini iyileştirmeyi hedefliyoruz."
-    },
-    {
-      icon: Eye, t: "Vizyonumuz",
-      d: "Kimya sektöründe güvenilir ve tercih edilen bir marka olarak, geliştirdiğimiz çözümlerle sektörde fark yaratan ve yön veren firmalardan biri olmak."
-    },
-    {
-      icon: Sparkles, t: "Neden Kolo Kimya",
-      d: "Deneyim, teknik bilgi ve çözüm odaklı yaklaşımımız ile müşterilerimize yalnızca ürün değil; sürdürülebilir kalite ve uzun vadeli iş ortaklığı sunuyoruz."
-    },
-  ];
+  const cardIcons = [Target, Eye, Sparkles];
+
+  // Build hero title with inline highlight
+  const renderHeroTitle = () => {
+    const tpl = a.heroTitleRest;
+    const parts = tpl.split("{highlight}");
+    return (
+      <>
+        {parts[0]}
+        <span style={{ color: TEAL }}>{a.heroTitleHighlight}</span>
+        {parts[1]}
+      </>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-[#f7f7f7] text-slate-900 font-sans antialiased relative overflow-hidden">
-      {/* Ambient soft shadows — referans görseldeki yumuşak ışık hissi */}
+      {/* Ambient soft shadows */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-0">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] rounded-full"
           style={{ background: "radial-gradient(ellipse at center, rgba(14,140,140,0.08) 0%, rgba(247,247,247,0) 60%)" }} />
@@ -99,12 +107,13 @@ export default function Hakkimizda() {
         <Section className="flex items-center justify-between py-5">
           <Link to="/" className="block"><img src={LOGO} alt="KOLO CHEM" className="h-9 w-auto" /></Link>
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-700">
-            {[["Hakkımızda", "/hakkimizda"], ["Katalog", "/katalog"]].map(([l, h]) => (
-              <Link key={l} to={h} className="relative group">{l}
+            {[[nav.about, "/hakkimizda"], [nav.catalog, "/katalog"]].map(([l, href]) => (
+              <Link key={href} to={href} className="relative group">{l}
                 <span className="absolute left-0 -bottom-1 h-px w-0 group-hover:w-full transition-all duration-300" style={{ background: TEAL }} />
               </Link>
             ))}
-            <CTAButton to="/iletisim" className="!px-5 !py-2.5 text-sm">İletişim <ArrowRight className="w-4 h-4" /></CTAButton>
+            <CTAButton to="/iletisim" className="!px-5 !py-2.5 text-sm">{nav.contact} <ArrowRight className="w-4 h-4" /></CTAButton>
+            <LanguageSwitcher />
           </nav>
           <button className="md:hidden p-2 rounded-lg hover:bg-slate-100 transition-colors" onClick={() => setMobileOpen(!mobileOpen)}>
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -116,16 +125,19 @@ export default function Hakkimizda() {
               transition={{ duration: 0.25, ease: EASE }}
               className="md:hidden overflow-hidden border-t border-slate-200/60 bg-[#f7f7f7]/95">
               <Section className="py-4 flex flex-col gap-1">
-                {[["Hakkımızda", "/hakkimizda"], ["Katalog", "/katalog"]].map(([l, h]) => (
-                  <Link key={l} to={h} onClick={() => { setMobileOpen(false); window.scrollTo(0, 0); }}
+                {[[nav.about, "/hakkimizda"], [nav.catalog, "/katalog"]].map(([l, href]) => (
+                  <Link key={href} to={href} onClick={() => { setMobileOpen(false); window.scrollTo(0, 0); }}
                     className="py-3 px-2 text-sm font-medium text-slate-700 hover:text-slate-900 border-b border-slate-100 last:border-0">
                     {l}
                   </Link>
                 ))}
                 <div className="pt-3">
                   <CTAButton href="#contact" className="!px-5 !py-2.5 text-sm w-full justify-center" onClick={() => setMobileOpen(false)}>
-                    İletişim <ArrowRight className="w-4 h-4" />
+                    {nav.contact} <ArrowRight className="w-4 h-4" />
                   </CTAButton>
+                </div>
+                <div className="pt-3 pb-1 flex justify-center">
+                  <LanguageSwitcher />
                 </div>
               </Section>
             </motion.div>
@@ -138,28 +150,28 @@ export default function Hakkimizda() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: EASE }}
           className="inline-block px-5 py-2 rounded-full border border-slate-200 bg-white text-xs font-medium tracking-wider uppercase text-slate-600 mb-6">
-          Hakkımızda
+          {a.badge}
         </motion.div>
         <motion.h1 initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
           className="text-3xl sm:text-4xl lg:text-6xl font-bold tracking-tight leading-[1.08] max-w-4xl mx-auto">
-          Endüstriyel çözümlerde <span style={{ color: TEAL }}>güvenin ve kalitenin</span> adresi
+          {renderHeroTitle()}
         </motion.h1>
         <motion.p initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
           className="mt-6 text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          Kolo Kimya, matbaa, ambalaj ve etiket sektörlerine yönelik kimyasal çözümler üretir. Uzmanlık, kalite ve sürdürülebilir üretim anlayışıyla işletmenize değer katar.
+          {a.heroSub}
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.35, ease: EASE }} className="mt-8">
-          <CTAButton to="/iletisim">İletişim <ArrowRight className="w-4 h-4" /></CTAButton>
+          <CTAButton to="/iletisim">{nav.contact} <ArrowRight className="w-4 h-4" /></CTAButton>
         </motion.div>
       </Section>
 
       {/* STATS */}
       <Section className="pb-24">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-10 border-t border-slate-200 pt-12">
-          {stats.map((s, i) => (
+          {statsData.map((s, i) => (
             <Reveal key={i} delay={i * 0.08}>
               <ArrowDownRight className="w-5 h-5 text-slate-400 mb-4" />
               <div className="text-4xl md:text-5xl font-bold text-slate-900"><CountUp value={s.v} /></div>
@@ -172,34 +184,35 @@ export default function Hakkimizda() {
       {/* IMAGE + TEXT */}
       <Section className="pb-24 grid lg:grid-cols-2 gap-12 items-center">
         <Reveal>
-          <Card hover={false} className="aspect-[5/4] overflow-hidden group">
-            <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.6, ease: EASE }}
-              className="w-full h-full"
-              style={{ backgroundImage: 'url(/6xSubjPOMxsmYdmlfiWX51dQaE.png)', backgroundSize: 'cover', backgroundPosition: 'center bottom' }} />
+          <Card hover={false} className="overflow-hidden group">
+            <motion.img
+              whileHover={{ scale: 1.05 }} transition={{ duration: 0.6, ease: EASE }}
+              src="/6xSubjPOMxsmYdmlfiWX51dQaE.png" alt={a.experienceBadge}
+              className="w-full h-auto block" />
           </Card>
         </Reveal>
         <Reveal delay={0.15}>
           <div className="inline-block px-5 py-2 rounded-full border border-slate-200 bg-white text-xs font-medium tracking-wider uppercase text-slate-600 mb-5">
-            Tecrübemiz
+            {a.experienceBadge}
           </div>
           <h2 className="text-4xl font-bold tracking-tight leading-tight">
-            20+ yıllık tecrübeyle <span style={{ color: TEAL }}>güvenilir kimyasal çözümler</span>
+            <span style={{ color: TEAL }}>{a.experienceTitle}</span>
           </h2>
           <p className="mt-6 text-slate-600 text-lg leading-relaxed">
-            Kolo Kimya olarak, matbaa, ambalaj ve etiket sektörlerinde üretim süreçlerini daha verimli, güvenli ve sürdürülebilir hale getiren kimyasal çözümler geliştiriyoruz. Deneyimimiz ve teknik uzmanlığımız ile işletmelere sadece ürün değil, çözüm sunuyoruz.
+            {a.experienceBody}
           </p>
         </Reveal>
       </Section>
 
       {/* 3 INFO CARDS */}
       <Section className="pb-24 grid md:grid-cols-3 gap-12">
-        {cards.map((c, i) => (
+        {a.cards.map((c, i) => (
           <motion.div key={i} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.7, delay: i * 0.12, ease: EASE }}>
             <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.3, ease: EASE }}
               className="inline-block px-5 py-2 rounded-full text-white text-sm font-medium mb-6"
               style={{ background: TEAL }}>
-              {c.t}{c.t === "Neden Kolo Kimya" ? "?" : ""}
+              {c.t}{c.t === "Neden Kolo Kimya" || c.t === "Why Kolo Kimya" || c.t === "Pourquoi Kolo Kimya" ? "?" : ""}
             </motion.div>
             <p className="text-slate-600 leading-relaxed text-lg">{c.d}</p>
           </motion.div>
@@ -211,15 +224,15 @@ export default function Hakkimizda() {
         <Section className="py-20 grid md:grid-cols-3 gap-12">
           <Reveal>
             <Link to="/"><img src={LOGO} alt="KOLO CHEM" className="h-12 w-auto" /></Link>
-            <p className="mt-6 text-slate-700">Endüstriyel kimyanın tek adresi.</p>
+            <p className="mt-6 text-slate-700">{footer.tagline}</p>
           </Reveal>
           <Reveal delay={0.1}>
-            <h4 className="font-semibold text-slate-900 mb-5">Sayfalar</h4>
+            <h4 className="font-semibold text-slate-900 mb-5">{footer.pages}</h4>
             <ul className="space-y-3 text-slate-600">
-              {[["Ana Sayfa", "/"], ["Hakkımızda", "/hakkimizda"], ["Katalog", "/katalog"], ["İletişim", "/iletisim"]].map(([p, h], i) => (
-                <motion.li key={p} initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }}
+              {[[footer.home, "/"], [nav.about, "/hakkimizda"], [nav.catalog, "/katalog"], [nav.contact, "/iletisim"]].map(([p, href], i) => (
+                <motion.li key={href} initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }} transition={{ duration: 0.4, delay: i * 0.05, ease: EASE }}>
-                  <Link to={h} className="relative inline-block group hover:text-slate-900 transition-colors">{p}
+                  <Link to={href} className="relative inline-block group hover:text-slate-900 transition-colors">{p}
                     <span className="absolute left-0 -bottom-0.5 h-px w-0 group-hover:w-full transition-all duration-300" style={{ background: TEAL }} />
                   </Link>
                 </motion.li>
@@ -227,13 +240,13 @@ export default function Hakkimizda() {
             </ul>
           </Reveal>
           <Reveal delay={0.2}>
-            <h4 className="font-semibold text-slate-900 mb-5">Adreslerimiz</h4>
+            <h4 className="font-semibold text-slate-900 mb-5">{footer.addresses}</h4>
             <ul className="space-y-5">
               {[
-                { Icon: Mail, t: "muhasebe@kolokimya.com" },
-                { Icon: Phone, t: "+90 532 573 73 36" },
-                { Icon: MapPin, t: "İKİTELLİ OSB MAH. AYKOSAN SİT. 4 LÜ D BLOK NO:12 BAŞAKŞEHİR / İSTANBUL" },
-                { Icon: MapPin, t: "TOPKAPI 2.MATBAACILAR SİTESİ D-BLOK 5.KAT NO:8 ZEYTİNBURNU / İSTANBUL" },
+                { Icon: Mail, text: "muhasebe@kolokimya.com" },
+                { Icon: Phone, text: "+90 532 573 73 36" },
+                { Icon: MapPin, text: "İKİTELLİ OSB MAH. AYKOSAN SİT. 4 LÜ D BLOK NO:12 BAŞAKŞEHİR / İSTANBUL" },
+                { Icon: MapPin, text: "TOPKAPI 2.MATBAACILAR SİTESİ D-BLOK 5.KAT NO:8 ZEYTİNBURNU / İSTANBUL" },
               ].map((row, i) => (
                 <motion.li key={i} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.08, ease: EASE }}
@@ -243,13 +256,13 @@ export default function Hakkimizda() {
                     style={{ background: TEAL }}>
                     <row.Icon className="w-4 h-4" />
                   </motion.span>
-                  <span className="text-slate-700 leading-relaxed pt-1.5">{row.t}</span>
+                  <span className="text-slate-700 leading-relaxed pt-1.5">{row.text}</span>
                 </motion.li>
               ))}
             </ul>
           </Reveal>
         </Section>
-        <div className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">© 2026 KOLO CHEM</div>
+        <div className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">{footer.copyright}</div>
       </footer>
       </div>
     </div>
